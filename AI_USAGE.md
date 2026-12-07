@@ -1,4 +1,4 @@
-# AI usage log
+﻿# AI usage log
 
 Using AI never costs marks; a vague or missing log does.
 Add a new section every week, before you tag. Did not use AI? Write "None" under Tool(s).
@@ -21,4 +21,14 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 ## Week 4
 - Tool(s): deepseek
 - What I asked for: I asked for advice on how to arrange the features of week 4, namely how to place the cart within the Context Provider and how to implement the React Router pages. I also asked for assistance with an error that caused my application to display a blank page due to my failure to properly export a component.
-- One thing the AI got wrong and how I fixed it:However, when the AI provided me with the code for the new pages, there was one mistake in it – the absence of an "export default" statement at the end of the CartPage.jsx file. As a result, a "500 Internal Server Error" was displayed on my screen. To solve the problem, I opened the browser console, understood what caused the error, and added the missing code.  
+- One thing the AI got wrong and how I fixed it:However, when the AI provided me with the code for the new pages, there was one mistake in it â€“ the absence of an "export default" statement at the end of the CartPage.jsx file. As a result, a "500 Internal Server Error" was displayed on my screen. To solve the problem, I opened the browser console, understood what caused the error, and added the missing code.  
+
+## Week 5
+**Tool(s):** ChatGPT / Deepseek
+**What I asked for:** I asked for help setting up Firebase Authentication in my CampusEats project and how the AuthProvider and useAuth pattern should fit together. I specifically needed to know what the login and logout functions should return, and how to correctly wrap the ProtectedRoute so that unauthenticated users are redirected to the login page without the app flashing the protected content.
+**One thing the AI got wrong and how I fixed it** The AI initially provided a logout function without a return statement. Because of this, await logout() would finish immediately before Firebase actually completed the sign-out process, causing my navigate function to run too early. I fixed this by adding a proper return statement so the navigation only happens after the sign-out promise resolves. Additionally, the AI suggested checking the user state before the loading state in ProtectedRoute. I changed the order to check loading first, because checking user first caused the app to briefly flash the login page for a split second on refresh while Firebase was still restoring the auth session. Checking loading first fixed the flicker.
+
+## Week 6
+- **Tool(s):** ChatGPT
+- **What I asked for:** I asked for assistance in correcting my CampusEats Lab 6 project, particularly improving the menu and cart interfaces and implementing my additional feature based on my matric number, which is the Daily Special with Countdown. I also asked how to connect the countdown to Firebase Firestore so that changes to the specialEndsAt field would update the countdown live without refreshing the page.
+- **One thing the AI got wrong and how I fixed it:** Initially, the AI misunderstood my requirements and suggested creating a separate section to display multiple special food items on the VendorPage. However, I only have one special food item, and the lab does not require displaying special items in a separate section. I clarified that the main requirement was to store the special item information in Firestore and display a countdown that updates when specialEndsAt changes. Later, when I tested the application, a blank page appeared because the AI's suggested code imported subscribeToVendors, which was not exported from vendors.js. I checked the browser console and identified the import/export mismatch. The function names need to be corrected so that both files use the same export name.
