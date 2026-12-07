@@ -1,10 +1,3 @@
-<<<<<<< HEAD
-node_modules
-dist
-.env.local
-.firebase
-*.log
-=======
 # Logs
 logs
 *.log
@@ -29,4 +22,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
->>>>>>> 135b717b56a222a734bc16828fd94292a8f275ca
