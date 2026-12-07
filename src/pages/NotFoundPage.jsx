@@ -1,3 +1,17 @@
+<<<<<<< HEAD
+import { Link } from 'react-router'
+
+function NotFoundPage() {
+  return (
+    <section>
+      <h2 className="section-title">Page not found</h2>
+      <p className="muted">That page does not exist. <Link to="/">Go to the home page</Link></p>
+    </section>
+  )
+}
+
+export default NotFoundPage
+=======
 import { Link } from 'react-router';
 
 export default function NotFoundPage() {
@@ -8,3 +22,4 @@ export default function NotFoundPage() {
     </div>
   );
 }
+>>>>>>> 135b717b56a222a734bc16828fd94292a8f275ca
