@@ -6,7 +6,8 @@ import {
   subscribeToMenu,
   addMenuItem,
   setItemAvailable,
-  deleteMenuItem
+  deleteMenuItem,
+  setDailySpecial
 } from '../services/vendors.js'
 
 import { Loading } from './Status.jsx'
@@ -29,6 +30,10 @@ function MenuManager({ vendorId }) {
 
   const [values, setValues] = useState(EMPTY)
   const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+
+  const [specialTimes, setSpecialTimes] =
+    useState({})
 
   const handleChange = (e) =>
     setValues((prev) => ({
@@ -44,7 +49,7 @@ function MenuManager({ vendorId }) {
     if (
       !values.name.trim() ||
       !Number.isFinite(price) ||
-      !(price > 0)
+      price <= 0
     ) {
       return setError(
         'Name and a price above 0 are required.'
@@ -52,15 +57,19 @@ function MenuManager({ vendorId }) {
     }
 
     setError('')
+    setMessage('')
 
     try {
       await addMenuItem(vendorId, {
         ...values,
         name: values.name.trim(),
-        price
+        price,
+        special: false,
+        specialEndsAt: null
       })
 
       setValues(EMPTY)
+      setMessage('Menu item added.')
     } catch (err) {
       setError(err.message)
     }
@@ -68,6 +77,8 @@ function MenuManager({ vendorId }) {
 
   async function handleAvailability(itemId, available) {
     try {
+      setError('')
+
       await setItemAvailable(
         vendorId,
         itemId,
@@ -84,7 +95,51 @@ function MenuManager({ vendorId }) {
     }
 
     try {
+      setError('')
       await deleteMenuItem(vendorId, itemId)
+      setMessage('Menu item deleted.')
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  // Week 7 B6 - Save daily special
+  async function handleSpecial(item) {
+    setError('')
+    setMessage('')
+
+    try {
+      await setDailySpecial(
+        vendorId,
+        item.id,
+        true,
+        specialTimes[item.id]
+      )
+
+      setMessage(
+        `${item.name} is now a daily special.`
+      )
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  // Week 7 B6 - Remove daily special
+  async function handleRemoveSpecial(item) {
+    setError('')
+    setMessage('')
+
+    try {
+      await setDailySpecial(
+        vendorId,
+        item.id,
+        false,
+        null
+      )
+
+      setMessage(
+        `Daily special removed from ${item.name}.`
+      )
     } catch (err) {
       setError(err.message)
     }
@@ -102,6 +157,18 @@ function MenuManager({ vendorId }) {
       <div className="card">
 
         <h3>Menu</h3>
+
+        {error && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {message && (
+          <p role="status" style={{ color: 'green' }}>
+            {message}
+          </p>
+        )}
 
         {menu.length === 0 && (
           <p className="muted">
@@ -138,12 +205,72 @@ function MenuManager({ vendorId }) {
               <button
                 type="button"
                 className="link danger"
-                onClick={() =>
-                  handleDelete(item.id)
-                }
+                onClick={() => handleDelete(item.id)}
               >
                 Delete
               </button>
+
+              {/* Week 7 B6 - Daily Special */}
+
+              <div className="special-controls">
+
+                <strong>Daily Special</strong>
+
+                {item.special && (
+                  <p className="special-label">
+                    {item.specialEndsAt?.toMillis?.() > Date.now()
+                      ? 'Special active'
+                      : 'Special expired'}
+                  </p>
+                )}
+
+                {item.specialEndsAt && (
+                  <p className="muted">
+                    Ends at:{' '}
+                    {item.specialEndsAt
+                      .toDate()
+                      .toLocaleString('en-MY')}
+                  </p>
+                )}
+
+                <label>
+                  Special end time
+                </label>
+
+                <input
+                  type="time"
+                  value={specialTimes[item.id] || ''}
+                  onChange={(e) =>
+                    setSpecialTimes((prev) => ({
+                      ...prev,
+                      [item.id]: e.target.value
+                    }))
+                  }
+                />
+
+                <button
+                  type="button"
+                  className="btn btn-small"
+                  onClick={() => handleSpecial(item)}
+                >
+                  {item.special
+                    ? 'Update Special'
+                    : 'Set Daily Special'}
+                </button>
+
+                {item.special && (
+                  <button
+                    type="button"
+                    className="link danger"
+                    onClick={() =>
+                      handleRemoveSpecial(item)
+                    }
+                  >
+                    Remove Special
+                  </button>
+                )}
+
+              </div>
 
             </li>
           ))}
@@ -182,12 +309,6 @@ function MenuManager({ vendorId }) {
             onChange={handleChange}
           />
         ))}
-
-        {error && (
-          <p className="field-error" role="alert">
-            {error}
-          </p>
-        )}
 
         <button
           type="submit"

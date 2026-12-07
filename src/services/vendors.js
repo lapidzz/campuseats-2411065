@@ -22,7 +22,7 @@ const list = (s) =>
     ...d.data()
   }))
 
-// TODO 2: Only display approved vendors
+// Display approved vendors
 export function subscribeToVendors(onData, onError) {
   const q = query(
     collection(db, 'vendors'),
@@ -37,7 +37,11 @@ export function subscribeToVendors(onData, onError) {
 }
 
 // Subscribe to an individual vendor
-export function subscribeToVendor(vendorId, onData, onError) {
+export function subscribeToVendor(
+  vendorId,
+  onData,
+  onError
+) {
   return onSnapshot(
     doc(db, 'vendors', vendorId),
     (snap) =>
@@ -51,7 +55,11 @@ export function subscribeToVendor(vendorId, onData, onError) {
 }
 
 // Subscribe to a vendor's menu
-export function subscribeToMenu(vendorId, onData, onError) {
+export function subscribeToMenu(
+  vendorId,
+  onData,
+  onError
+) {
   return onSnapshot(
     collection(db, 'vendors', vendorId, 'menu'),
     (snapshot) =>
@@ -67,7 +75,11 @@ export function subscribeToMenu(vendorId, onData, onError) {
 }
 
 // Find the shop owned by the current user
-export function subscribeToMyVendor(uid, onData, onError) {
+export function subscribeToMyVendor(
+  uid,
+  onData,
+  onError
+) {
   const q = query(
     collection(db, 'vendors'),
     where('ownerUid', '==', uid)
@@ -81,7 +93,10 @@ export function subscribeToMyVendor(uid, onData, onError) {
 }
 
 // Get applications waiting for approval
-export function subscribeToPendingVendors(onData, onError) {
+export function subscribeToPendingVendors(
+  onData,
+  onError
+) {
   const q = query(
     collection(db, 'vendors'),
     where('approved', '==', false)
@@ -110,7 +125,7 @@ export function applyAsVendor(
   })
 }
 
-// Admin approves the shop and changes the user's role
+// Admin approves vendor application
 export async function approveVendor(vendor) {
   const batch = writeBatch(db)
 
@@ -134,7 +149,7 @@ export const setVendorOpen = (vendorId, isOpen) =>
     { isOpen }
   )
 
-// Add a menu item
+// Add a new menu item
 export async function addMenuItem(vendorId, item) {
   const ref = doc(
     collection(db, 'vendors', vendorId, 'menu')
@@ -143,7 +158,9 @@ export async function addMenuItem(vendorId, item) {
   await setDoc(ref, {
     ...item,
     photoUrl: item.photoUrl || null,
-    available: true
+    available: true,
+    special: item.special ?? false,
+    specialEndsAt: item.specialEndsAt ?? null
   })
 }
 
@@ -164,6 +181,49 @@ export const deleteMenuItem = (vendorId, itemId) =>
     doc(db, 'vendors', vendorId, 'menu', itemId)
   )
 
+// Week 7 B6 - Daily Special with Countdown
+export async function setDailySpecial(
+  vendorId,
+  itemId,
+  special,
+  endTime
+) {
+  let specialEndsAt = null
+
+  if (special) {
+    if (!endTime) {
+      throw new Error('Please select an end time.')
+    }
+
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime)) {
+      throw new Error('Please enter a valid end time.')
+    }
+
+    const [hours, minutes] =
+      endTime.split(':').map(Number)
+
+    const endDate = new Date()
+
+    endDate.setHours(hours, minutes, 0, 0)
+
+    if (endDate.getTime() <= Date.now()) {
+      throw new Error(
+        'End time must be in the future.'
+      )
+    }
+
+    specialEndsAt = Timestamp.fromDate(endDate)
+  }
+
+  return updateDoc(
+    doc(db, 'vendors', vendorId, 'menu', itemId),
+    {
+      special,
+      specialEndsAt
+    }
+  )
+}
+
 // Seed demo data
 export async function seedDemoData(vendors) {
   const batch = writeBatch(db)
@@ -179,16 +239,19 @@ export async function seedDemoData(vendors) {
     for (const { id: itemId, ...item } of menu) {
       const menuItem = { ...item }
 
-      // Preserve daily special countdown feature
+      // Preserve daily special countdown
       if (
         menuItem.special &&
         menuItem.specialEndTime &&
         !menuItem.specialEndsAt
       ) {
         const [hours, minutes] =
-          menuItem.specialEndTime.split(':').map(Number)
+          menuItem.specialEndTime
+            .split(':')
+            .map(Number)
 
         const endDate = new Date()
+
         endDate.setHours(hours, minutes, 0, 0)
 
         menuItem.specialEndsAt =
