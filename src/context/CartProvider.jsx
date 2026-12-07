@@ -1,13 +1,13 @@
-import { useMemo } from 'react'
+
+import { useCallback, useMemo } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 
 export default function CartProvider({ children }) {
-  // Save cart in localStorage
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
 
   // Add item to cart
-  function addToCart(item) {
+  const addToCart = useCallback((item) => {
     setCart((current) => {
       const existing = current.find(
         (line) =>
@@ -26,10 +26,10 @@ export default function CartProvider({ children }) {
 
       return [...current, { item, qty: 1 }]
     })
-  }
+  }, [setCart])
 
   // Change item quantity
-  function changeQty(itemId, vendorId, amount) {
+  const changeQty = useCallback((itemId, vendorId, amount) => {
     setCart((current) =>
       current
         .map((line) =>
@@ -40,10 +40,10 @@ export default function CartProvider({ children }) {
         )
         .filter((line) => line.qty > 0)
     )
-  }
+  }, [setCart])
 
   // Remove item from cart
-  function removeFromCart(itemId, vendorId) {
+  const removeFromCart = useCallback((itemId, vendorId) => {
     setCart((current) =>
       current.filter(
         (line) =>
@@ -54,38 +54,41 @@ export default function CartProvider({ children }) {
           )
       )
     )
-  }
+  }, [setCart])
 
-  // Clear entire cart
-  function clearCart() {
+  // TODO 1: Clear cart using useCallback
+  const clearCart = useCallback(() => {
     setCart([])
-  }
+  }, [setCart])
 
-  // Calculate total price
-  const total = useMemo(
-    () =>
-      cart.reduce(
-        (sum, line) => sum + line.item.price * line.qty,
-        0
-      ),
-    [cart]
-  )
+  // Memoize context value
+  const value = useMemo(() => {
+    const count = cart.reduce(
+      (sum, line) => sum + line.qty,
+      0
+    )
 
-  // Calculate total quantity
-  const count = useMemo(
-    () => cart.reduce((sum, line) => sum + line.qty, 0),
-    [cart]
-  )
+    const total = cart.reduce(
+      (sum, line) => sum + line.item.price * line.qty,
+      0
+    )
 
-  const value = {
+    return {
+      cart,
+      count,
+      total,
+      addToCart,
+      changeQty,
+      removeFromCart,
+      clearCart,
+    }
+  }, [
     cart,
-    count,
-    total,
     addToCart,
     changeQty,
     removeFromCart,
     clearCart,
-  }
+  ])
 
   return (
     <CartContext.Provider value={value}>

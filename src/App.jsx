@@ -5,6 +5,8 @@ import {
   Route
 } from 'react-router'
 
+import { lazy } from 'react'
+
 import { AuthProvider } from './context/AuthProvider'
 import CartProvider from './context/CartProvider.jsx'
 
@@ -19,11 +21,20 @@ import RegisterPage from './pages/RegisterPage'
 import CartPage from './pages/CartPage'
 import OrdersPage from './pages/OrdersPage'
 import NotFoundPage from './pages/NotFoundPage'
-import SeedPage from './pages/SeedPage'
 
 import BecomeVendorPage from './pages/BecomeVendorPage'
-import AdminPage from './pages/AdminPage'
-import DashboardPage from './pages/DashboardPage'
+
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage.jsx')
+)
+
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage.jsx')
+)
+
+const SeedPage = lazy(() =>
+  import('./pages/SeedPage.jsx')
+)
 
 export default function App() {
   return (

@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { useVendor } from '../hooks/useVendor'
 import { useCart } from '../hooks/useCart'
 import MenuList from '../components/MenuList'
+import { useMemo } from 'react'
 
 import {
   Loading,
@@ -16,6 +17,16 @@ export default function VendorPage() {
     useVendor(id)
 
   const { addToCart } = useCart()
+  const menuItems = useMemo(() => {
+  if (!vendor || !menu) return []
+
+  return menu.map((item) => ({
+    ...item,
+    vendorId: id,
+    vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
+  }))
+}, [menu, vendor, id])
 
   if (loading) return <Loading />
 
@@ -41,12 +52,7 @@ export default function VendorPage() {
     )
   }
 
-  const menuWithVendor = menu.map((item) => ({
-    ...item,
-    vendorId: vendor.id ?? id,
-    vendorName: vendor.name,
-    vendorOwnerUid: vendor.ownerUid ?? null
-  }))
+  const menuWithVendor = menuItems
 
   return (
     <div>
@@ -61,8 +67,8 @@ export default function VendorPage() {
       </p>
 
       <MenuList
-        items={menuWithVendor}
-        onAdd={addToCart}
+      items={menuItems}
+      onAdd={addToCart}
       />
     </div>
   )
