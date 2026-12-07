@@ -1,34 +1,112 @@
-import { useNavigate } from 'react-router';
-import { useCart } from '../hooks/useCart';
-import CartItem from '../components/CartItem';
-import CheckoutForm from '../components/CheckoutForm';
+
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useAuth } from '../hooks/useAuth.js'
+import { useCart } from '../hooks/useCart.js'
+import { placeOrders } from '../services/orders.js'
+import CartItem from '../components/CartItem.jsx'
+import CheckoutForm from '../components/CheckoutForm.jsx'
 
 export default function CartPage() {
-  const { cart, total, changeQty, removeFromCart, placeOrder } = useCart();
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
-  const handlePlaceOrder = (details) => {
-    placeOrder(details);
-    navigate('/orders'); 
-  };
+  const {
+    cart,
+    total,
+    changeQty,
+    removeFromCart,
+    clearCart
+  } = useCart()
+
+  const { user } = useAuth()
+  const [error, setError] = useState('')
+
+  async function handlePlaceOrder(details) {
+    setError('')
+
+    try {
+      await placeOrders(user, cart, details)
+      clearCart()
+      navigate('/orders')
+    } catch (err) {
+      setError(`Could not place the order: ${err.message}`)
+    }
+  }
 
   if (cart.length === 0) {
-    return <p className="muted" style={{ padding: '2rem', textAlign: 'center' }}>Your cart is empty. Pick something from a menu first.</p>;
+    return (
+      <section className="empty-cart card">
+        <h2>Your cart is empty</h2>
+
+        <p className="muted">
+          You have not added any food to your cart yet.
+        </p>
+
+        <Link className="btn empty-cart-button" to="/">
+          Browse vendors
+        </Link>
+      </section>
+    )
   }
 
   return (
-    <div className="cart-layout" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem', alignItems: 'start' }}>
-      <div className="card" style={{ padding: '1rem' }}>
-        <ul className="cart-list" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-          {cart.map((line) => (
-            <CartItem key={line.item.id} line={line} onChangeQty={changeQty} onRemove={removeFromCart} />
-          ))}
-        </ul>
-        <p className="cart-total" style={{ textAlign: 'right', fontSize: '1.15rem', fontWeight: 700, margin: '1rem 0' }}>
-          Total: RM {total.toFixed(2)}
-        </p>
+    <section className="cart-page">
+      <h2 className="cart-page-title">Your cart</h2>
+
+      <div className="cart-layout">
+
+        {/* LEFT SIDE: ORDER SUMMARY */}
+        <div className="cart-order-panel card">
+
+          <div className="panel-heading">
+            <h3>Order summary</h3>
+
+            <span className="muted">
+              {cart.reduce((sum, line) => sum + line.qty, 0)} item(s)
+            </span>
+          </div>
+
+          <ul className="cart-list">
+            {cart.map((line) => (
+              <CartItem
+                key={`${line.item.vendorId}-${line.item.id}`}
+                line={line}
+                onChangeQty={changeQty}
+                onRemove={() =>
+                  removeFromCart(
+                    line.item.id,
+                    line.item.vendorId
+                  )
+                }
+              />
+            ))}
+          </ul>
+
+          <div className="cart-total-row">
+            <span>Total</span>
+
+            <strong>
+              RM {total.toFixed(2)}
+            </strong>
+          </div>
+        </div>
+
+        {/* RIGHT SIDE: CHECKOUT FORM */}
+        <div className="checkout-panel">
+
+          {error && (
+            <p className="field-error checkout-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <CheckoutForm
+            defaultName={user?.displayName ?? ''}
+            onPlaceOrder={handlePlaceOrder}
+          />
+
+        </div>
       </div>
-      <CheckoutForm onPlaceOrder={handlePlaceOrder} />
-    </div>
-  );
+    </section>
+  )
 }
