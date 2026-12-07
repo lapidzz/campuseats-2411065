@@ -1,22 +1,78 @@
 
+import { useState } from 'react'
+import { Link } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
+import { useSubscription } from '../hooks/useSubscription.js'
+
+import {
+  subscribeToMyVendor,
+  setVendorOpen
+} from '../services/vendors.js'
+
+import VendorOrders from '../components/VendorOrders.jsx'
+import MenuManager from '../components/MenuManager.jsx'
+import { Loading } from '../components/Status.jsx'
 
 function DashboardPage() {
-  const { profile } = useAuth()
+  const { user } = useAuth()
+
+  const { data: vendor, loading, error } =
+    useSubscription(
+      subscribeToMyVendor,
+      [user?.uid]
+    )
+
+  const [message, setMessage] = useState('')
+
+  async function handleOpen(isOpen) {
+    try {
+      await setVendorOpen(vendor.id, isOpen)
+    } catch (err) {
+      setMessage(err.message)
+    }
+  }
+
+  if (loading) return <Loading />
+
+  if (error) {
+    return <p className="field-error">{error}</p>
+  }
+
+  if (!vendor) {
+    return (
+      <p className="muted">
+        You do not own a shop yet.{' '}
+        <Link to="/become-vendor">Apply</Link>.
+      </p>
+    )
+  }
 
   return (
-    <section className="card">
-      <h2>Vendor Dashboard</h2>
+    <section className="vendor-dashboard">
 
-      <p>Welcome, {profile?.name}</p>
+      <h2 className="section-title">
+        {vendor.name} dashboard
+      </h2>
 
-      <p>
-        Your vendor account has been approved.
-      </p>
+      <label>
+        <input
+          type="checkbox"
+          checked={vendor.isOpen}
+          onChange={(e) =>
+            handleOpen(e.target.checked)
+          }
+        />
+        {' '}Open now
+      </label>
 
-      <p className="muted">
-        Menu and order management will be added in B3.
-      </p>
+      {message && (
+        <p className="field-error">{message}</p>
+      )}
+
+      <VendorOrders ownerUid={user.uid} />
+
+      <MenuManager vendorId={vendor.id} />
+
     </section>
   )
 }
