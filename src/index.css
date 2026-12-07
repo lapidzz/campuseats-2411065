@@ -112,6 +112,49 @@ start; }
 0; }
 .form { display: flex; flex-direction: column; gap: 0.35rem; }
 .form label { font-weight: 600; font-size: 0.9rem; margin-top: 0.5rem; }
-.form input, .form select { padding: 0.5rem; border: 1px solid #c5cbd3; borderradius: 8px; font: inherit; }
+.form input, .form select { padding: 0.5rem; border: 1px solid #c5cbd3; border-radius: 8px; font: inherit; }
 .field-error { color: #b3261e; font-size: 0.85rem; margin: 0; }
 .error { border-left: 4px solid #b3261e; }
+
+
+/* Week 5 - Authentication pages */
+
+.auth-page {
+  max-width: 420px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.auth-page .card {
+  padding: 1.5rem;
+}
+
+.auth-page h2 {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.auth-page .btn-outline {
+  background: white;
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+
+.auth-page .btn-outline:hover {
+  background: var(--green-light);
+}
+
+.auth-page .muted {
+  text-align: center;
+  margin-top: 0.75rem;
+}
+
+.auth-page .muted a {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.auth-page input {
+  width: 100%;
+  border-radius: 8px;
+}
