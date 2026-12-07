@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { NavLink, useNavigate } from 'react-router'
 import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
@@ -29,9 +30,28 @@ function Header() {
         ) : (
           <NavLink to="/login">Log in</NavLink>
         )}
+=======
+import { NavLink } from 'react-router';
+import { useCart } from '../hooks/useCart';
+
+function Header() {
+  const { count } = useCart();
+
+  return (
+    <header className="header">
+      <h1 className="logo">CampusEats</h1>
+      <nav className="nav">
+        <NavLink to="/" end style={{ color: '#fff', textDecoration: 'none' }}>Vendors</NavLink>
+        <NavLink to="/cart" style={{ color: '#fff', textDecoration: 'none' }}>Cart <span className="badge">{count}</span></NavLink>
+        <NavLink to="/orders" style={{ color: '#fff', textDecoration: 'none' }}>My Orders</NavLink>
+>>>>>>> 135b717b56a222a734bc16828fd94292a8f275ca
       </nav>
     </header>
   )
 }
+<<<<<<< HEAD
 
 export default Header
+=======
+export default Header;
+>>>>>>> 135b717b56a222a734bc16828fd94292a8f275ca

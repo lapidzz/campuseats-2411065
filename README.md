@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CampusEats: Week 5 starter (BICS 3301)
 
 The end-of-Week-5 CampusEats app: everything from Weeks 1–4 (custom hooks, cart context,
@@ -21,3 +22,31 @@ Follow Step 3 of the "Choose your route" guide. In short:
 - M1 and Weeks 1–4: your own work at your own tags. Unchanged.
 - Firebase marks count from Week 6, for everyone. The starter itself earns and loses no marks.
 - Students who did Lab 5 themselves (their own `week-5` tag with working login) get a bonus mark.
+=======
+# React + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## Credit Vendor
+
+Vendor 2 :
+NUR ATHIQAH NATASHA BINTI MOHD KHALID AL WALID
+2418002
+
+Vendor 3 :
+WAN ZUL 'IRFAN BIN WAN ZULKIFLI
+2417219
+>>>>>>> 135b717b56a222a734bc16828fd94292a8f275ca
