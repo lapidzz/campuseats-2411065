@@ -1,10 +1,11 @@
+
 import { NavLink, useNavigate } from 'react-router'
 import { useCart } from '../hooks/useCart'
 import { useAuth } from '../hooks/useAuth.js'
 
 function Header() {
   const { count } = useCart()
-  const { user, logout } = useAuth()
+  const { user, profile, role, logout } = useAuth()
   const navigate = useNavigate()
 
   async function handleLogout() {
@@ -17,32 +18,43 @@ function Header() {
       <h1 className="logo">CampusEats</h1>
 
       <nav className="nav">
-        <NavLink
-          to="/"
-          end
-          style={{ color: '#fff', textDecoration: 'none' }}
-        >
+
+        <NavLink to="/" end>
           Vendors
         </NavLink>
 
-        <NavLink
-          to="/cart"
-          style={{ color: '#fff', textDecoration: 'none' }}
-        >
+        {role === 'vendor' && (
+          <NavLink to="/dashboard">
+            Dashboard
+          </NavLink>
+        )}
+
+        {role === 'admin' && (
+          <NavLink to="/admin">
+            Admin
+          </NavLink>
+        )}
+
+        {role === 'student' && (
+          <NavLink to="/become-vendor">
+            Sell food
+          </NavLink>
+        )}
+
+        <NavLink to="/cart">
           Cart <span className="badge">{count}</span>
         </NavLink>
 
-        <NavLink
-          to="/orders"
-          style={{ color: '#fff', textDecoration: 'none' }}
-        >
+        <NavLink to="/orders">
           My Orders
         </NavLink>
 
         {user ? (
           <>
             <span className="user-name">
-              Hi, {user.displayName || user.email}
+              Hi, {profile?.name ||
+                user.displayName ||
+                user.email} ({role || 'loading'})
             </span>
 
             <button
@@ -54,8 +66,11 @@ function Header() {
             </button>
           </>
         ) : (
-          <NavLink to="/login">Log in</NavLink>
+          <NavLink to="/login">
+            Log in
+          </NavLink>
         )}
+
       </nav>
     </header>
   )

@@ -1,27 +1,42 @@
+
 import {
   collection,
   doc,
   onSnapshot,
+  query,
+  where,
+  addDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
   writeBatch,
-  Timestamp,
+  serverTimestamp,
+  Timestamp
 } from 'firebase/firestore'
 
 import { db } from '../firebase.js'
 
+const list = (s) =>
+  s.docs.map((d) => ({
+    id: d.id,
+    ...d.data()
+  }))
+
+// TODO 2: Only display approved vendors
 export function subscribeToVendors(onData, onError) {
-  return onSnapshot(
+  const q = query(
     collection(db, 'vendors'),
-    (snapshot) =>
-      onData(
-        snapshot.docs.map((d) => ({
-          id: d.id,
-          ...d.data(),
-        }))
-      ),
+    where('approved', '==', true)
+  )
+
+  return onSnapshot(
+    q,
+    (s) => onData(list(s)),
     onError
   )
 }
 
+// Subscribe to an individual vendor
 export function subscribeToVendor(vendorId, onData, onError) {
   return onSnapshot(
     doc(db, 'vendors', vendorId),
@@ -35,7 +50,7 @@ export function subscribeToVendor(vendorId, onData, onError) {
   )
 }
 
-// TODO 1 FIXED
+// Subscribe to a vendor's menu
 export function subscribeToMenu(vendorId, onData, onError) {
   return onSnapshot(
     collection(db, 'vendors', vendorId, 'menu'),
@@ -44,22 +59,127 @@ export function subscribeToMenu(vendorId, onData, onError) {
         snapshot.docs.map((d) => ({
           id: d.id,
           vendorId,
-          ...d.data(),
+          ...d.data()
         }))
       ),
     onError
   )
 }
 
+// Find the shop owned by the current user
+export function subscribeToMyVendor(uid, onData, onError) {
+  const q = query(
+    collection(db, 'vendors'),
+    where('ownerUid', '==', uid)
+  )
+
+  return onSnapshot(
+    q,
+    (s) => onData(list(s)[0] ?? null),
+    onError
+  )
+}
+
+// Get applications waiting for approval
+export function subscribeToPendingVendors(onData, onError) {
+  const q = query(
+    collection(db, 'vendors'),
+    where('approved', '==', false)
+  )
+
+  return onSnapshot(
+    q,
+    (s) => onData(list(s)),
+    onError
+  )
+}
+
+// Student applies to become a vendor
+export function applyAsVendor(
+  user,
+  { name, location, openHours }
+) {
+  return addDoc(collection(db, 'vendors'), {
+    name,
+    location,
+    openHours,
+    isOpen: false,
+    approved: false,
+    ownerUid: user.uid,
+    createdAt: serverTimestamp()
+  })
+}
+
+// Admin approves the shop and changes the user's role
+export async function approveVendor(vendor) {
+  const batch = writeBatch(db)
+
+  batch.update(
+    doc(db, 'vendors', vendor.id),
+    { approved: true }
+  )
+
+  batch.update(
+    doc(db, 'users', vendor.ownerUid),
+    { role: 'vendor' }
+  )
+
+  await batch.commit()
+}
+
+// Change shop opening status
+export const setVendorOpen = (vendorId, isOpen) =>
+  updateDoc(
+    doc(db, 'vendors', vendorId),
+    { isOpen }
+  )
+
+// Add a menu item
+export async function addMenuItem(vendorId, item) {
+  const ref = doc(
+    collection(db, 'vendors', vendorId, 'menu')
+  )
+
+  await setDoc(ref, {
+    ...item,
+    photoUrl: item.photoUrl || null,
+    available: true
+  })
+}
+
+// Change menu item availability
+export const setItemAvailable = (
+  vendorId,
+  itemId,
+  available
+) =>
+  updateDoc(
+    doc(db, 'vendors', vendorId, 'menu', itemId),
+    { available }
+  )
+
+// Delete a menu item
+export const deleteMenuItem = (vendorId, itemId) =>
+  deleteDoc(
+    doc(db, 'vendors', vendorId, 'menu', itemId)
+  )
+
+// Seed demo data
 export async function seedDemoData(vendors) {
   const batch = writeBatch(db)
 
   for (const { menu, id, ...vendor } of vendors) {
-    batch.set(doc(db, 'vendors', id), vendor)
+
+    batch.set(doc(db, 'vendors', id), {
+      ...vendor,
+      approved: true,
+      ownerUid: null
+    })
 
     for (const { id: itemId, ...item } of menu) {
       const menuItem = { ...item }
 
+      // Preserve daily special countdown feature
       if (
         menuItem.special &&
         menuItem.specialEndTime &&
@@ -71,7 +191,8 @@ export async function seedDemoData(vendors) {
         const endDate = new Date()
         endDate.setHours(hours, minutes, 0, 0)
 
-        menuItem.specialEndsAt = Timestamp.fromDate(endDate)
+        menuItem.specialEndsAt =
+          Timestamp.fromDate(endDate)
 
         delete menuItem.specialEndTime
       }
